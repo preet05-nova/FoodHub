@@ -1,8 +1,19 @@
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
+from pydantic import model_validator
 
 class Settings(BaseSettings):
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        if self.ENVIRONMENT == "production":
+           if self.DEBUG:
+                raise ValueError("DEBUG must be False in production")
+
+           if len(self.JWT_SECRET_KEY) < 32:
+                raise ValueError("JWT secret must be at least 32 characters")
+
+        return self
 
     DB_USER: str
     DB_PASSWORD: str

@@ -1,19 +1,18 @@
-import os
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy import URL
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, URL
+from sqlalchemy.orm import sessionmaker, Session
+from collections.abc import Generator
 
-load_dotenv()
+from app.core.config import settings
+
 
 database_url = URL.create(
     drivername="postgresql+psycopg",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST"),
-    port=int(os.getenv("DB_PORT", "5432")),
-    database=os.getenv("DB_NAME"),
+    username=settings.DB_USER,
+    password=settings.DB_PASSWORD,
+    host=settings.DB_HOST,
+    port=settings.DB_PORT,
+    database=settings.DB_NAME,
 )
 
 engine = create_engine(database_url)
@@ -24,13 +23,9 @@ SessionLocal = sessionmaker(
     autoflush=False
 )
 
-from collections.abc import Generator
-from sqlalchemy.orm import Session
-
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
-
     try:
         yield db
     finally:

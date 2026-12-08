@@ -21,7 +21,7 @@ from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.payment import Payment
 from app.models.delivery import Delivery
-
+from app.core.limiter import limiter
 
 # Import models so SQLAlchemy registers all tables
 import app.models
@@ -58,10 +58,15 @@ def client():
 
     fastapi_app.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(fastapi_app) as test_client:
-        yield test_client
+    original_limiter_enabled = limiter.enabled
+    limiter.enabled = False
 
-    fastapi_app.dependency_overrides.clear()
+    try:
+        with TestClient(fastapi_app) as test_client:
+            yield test_client
+    finally:
+        limiter.enabled = original_limiter_enabled
+        fastapi_app.dependency_overrides.clear()
 
 @pytest.fixture
 def admin_customer():

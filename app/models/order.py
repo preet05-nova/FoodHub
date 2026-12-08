@@ -37,6 +37,11 @@ class Order(Base):
     state: Mapped[str] = mapped_column(String(100), nullable=True)
     pincode: Mapped[str] = mapped_column(String(10), nullable=True)
 
+    customer_notes: Mapped[str | None] = mapped_column(
+    String(255),
+    nullable=True
+)
+
     customer: Mapped["Customer"] = relationship(
         "Customer",
         back_populates="orders"
