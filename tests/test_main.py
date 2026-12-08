@@ -4,6 +4,8 @@ from app.main import app
 from .conftest import TestingSessionLocal
 from app.models.menu_item import MenuItem
 
+from app.core.limiter import limiter
+
 def test_home(client):
     response = client.get("/")
 
@@ -68,6 +70,34 @@ def test_successful_login(client):
 
     assert "access_token" in data
     assert data["token_type"] == "bearer"
+
+def test_login_rate_limit(client, registered_customer):
+    limiter.enabled = True
+
+    try:
+        for attempt in range(5):
+            response = client.post(
+                "/auth/login",
+                data={
+                    "username": registered_customer["email"],
+                    "password": registered_customer["password"]
+                }
+            )
+
+            assert response.status_code == 200
+
+        response = client.post(
+            "/auth/login",
+            data={
+                "username": registered_customer["email"],
+                "password": registered_customer["password"]
+            }
+        )
+
+        assert response.status_code == 429
+
+    finally:
+        limiter.enabled = False
 
 def test_get_profile_with_token(client):
     login_response = client.post(
